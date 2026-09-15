@@ -1,4 +1,5 @@
 import './App.css'
+import {albums} from './data/albums.ts';
 
 function App() {
     return (
@@ -20,68 +21,72 @@ function App() {
                     <div className="section-header">
                         <h2>Discography</h2>
 
-                        <span>3 releases</span>
+                        <span>{albums.length} {albums.length === 1 ? 'release' : 'releases'}</span>
                     </div>
 
                     <div className="album-list">
-                        <article className="album-card">
-                            <div className="album-cover album-cover--home">
-                                <span>DreamWalker</span>
-                            </div>
+                        {albums.map((album, index) => (
+                            <article className="album-card" key={album.id}>
+                                <div
+                                    className={`album-cover album-cover--${getCoverVariant(index)}`}
+                                >
+                                    <span>{album.artist}</span>
+                                </div>
 
-                            <div className="album-info">
-                                <h3>Where the Heart Feels at Home</h3>
+                                <div className="album-info">
+                                    <h3>{album.title}</h3>
 
-                                <p>2026 · Album</p>
-                            </div>
-                        </article>
-
-                        <article className="album-card">
-                            <div className="album-cover album-cover--skin">
-                                <span>DreamWalker</span>
-                            </div>
-
-                            <div className="album-info">
-                                <h3>Beneath the Skin</h3>
-
-                                <p>2026 · Single</p>
-                            </div>
-                        </article>
-
-                        <article className="album-card">
-                            <div className="album-cover album-cover--skin">
-                                <span>DreamWalker</span>
-                            </div>
-
-                            <div className="album-info">
-                                <h3>Dreamer</h3>
-
-                                <p>2026 · Single</p>
-                            </div>
-                        </article>
-
+                                    <p>
+                                        {getAlbumMeta(album)}
+                                    </p>
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 </section>
             </main>
 
             <nav className="bottom-nav">
-                <button className="bottom-nav-item bottom-nav-item--active">
+                <button className="bottom-nav-item bottom-nav-item--active" type="button">
                     <span className="bottom-nav-icon">♫</span>
                     <span>Library</span>
                 </button>
 
-                <button className="bottom-nav-item">
+                <button className="bottom-nav-item" type="button">
                     <span className="bottom-nav-icon">◷</span>
                     <span>Timeline</span>
                 </button>
 
-                <button className="bottom-nav-item">
+                <button className="bottom-nav-item" type="button">
                     <span className="bottom-nav-icon">○</span>
                     <span>Profile</span>
                 </button>
             </nav>
         </div>
     );
+}
+
+function getCoverVariant(index: number) {
+    const variants = ['home', 'skin', 'future'];
+
+    return variants[index % variants.length];
+}
+
+function getAlbumMeta(album: (typeof albums)[number]) {
+    if (album.status === 'idea') {
+        return `${album.tracks.length}`;
+    }
+
+    const type =
+        album.type === 'album'
+            ? 'Album'
+            : album.type === 'single'
+                ? 'Single'
+                : 'EP';
+
+    return `${album.year} • ${type} • ${album.tracks.length} ${
+        album.tracks.length === 1 ? 'track' : 'tracks'
+    }`;
 }
 
 export default App;
