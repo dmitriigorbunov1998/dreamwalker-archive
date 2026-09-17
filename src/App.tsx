@@ -1,7 +1,36 @@
-import './App.css'
-import {albums} from './data/albums.ts';
+import {useState} from 'react';
+
+import AlbumCard from './components/AlbumCard';
+import AlbumPage from './pages/AlbumPage';
+
+import {albums} from './data/albums';
+
+import type {Album} from './types/music';
+
 
 function App() {
+    const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
+
+    const selectedAlbumIndex = selectedAlbum
+        ? albums.findIndex(
+            (album) => album.id === selectedAlbum.id,
+        )
+        : -1;
+
+    if (selectedAlbum) {
+        return (
+            <div className="app">
+                <AlbumPage
+                    album={selectedAlbum}
+                    coverVariant={getCoverVariant(
+                        selectedAlbumIndex,
+                    )}
+                    onBack={() => setSelectedAlbum(null)}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="app">
             <main className="library">
@@ -26,21 +55,12 @@ function App() {
 
                     <div className="album-list">
                         {albums.map((album, index) => (
-                            <article className="album-card" key={album.id}>
-                                <div
-                                    className={`album-cover album-cover--${getCoverVariant(index)}`}
-                                >
-                                    <span>{album.artist}</span>
-                                </div>
-
-                                <div className="album-info">
-                                    <h3>{album.title}</h3>
-
-                                    <p>
-                                        {getAlbumMeta(album)}
-                                    </p>
-                                </div>
-                            </article>
+                            <AlbumCard
+                                key={album.id}
+                                album={album}
+                                coverVariant={getCoverVariant(index)}
+                                onClick={() => setSelectedAlbum(album)}
+                            />
                         ))}
                     </div>
                 </section>
@@ -70,23 +90,6 @@ function getCoverVariant(index: number) {
     const variants = ['home', 'skin', 'future'];
 
     return variants[index % variants.length];
-}
-
-function getAlbumMeta(album: (typeof albums)[number]) {
-    if (album.status === 'idea') {
-        return `${album.tracks.length}`;
-    }
-
-    const type =
-        album.type === 'album'
-            ? 'Album'
-            : album.type === 'single'
-                ? 'Single'
-                : 'EP';
-
-    return `${album.year} • ${type} • ${album.tracks.length} ${
-        album.tracks.length === 1 ? 'track' : 'tracks'
-    }`;
 }
 
 export default App;
